@@ -49,7 +49,7 @@ export interface RagHit {
 
 export interface RagIngestResult {
   readonly accepted: boolean;
-  readonly reason: 'accepted' | 'empty-content' | 'duplicate-id' | 'duplicate-content' | 'too-large';
+  readonly reason: 'accepted' | 'empty-content' | 'duplicate-id' | 'duplicate-content' | 'too-large' | 'capacity-exceeded';
   readonly documentId: string;
   readonly chunksAdded: number;
   readonly contentHash?: string;
@@ -63,6 +63,8 @@ export interface RagChunkOptions {
 const MAX_DOCUMENT_CHARS = 2_000_000;
 const DEFAULT_CHUNK_CHARS = 1_200;
 const DEFAULT_OVERLAP_CHARS = 160;
+const MAX_INDEXED_DOCUMENTS = 5_000;
+const MAX_INDEXED_CHUNKS = 50_000;
 const TOKEN_PATTERN = /[\p{L}\p{N}]{2,}/gu;
 const STOP_WORDS = new Set([
   'the',
@@ -217,6 +219,12 @@ export class SovereignRagStore {
     }
 
     const chunks = chunkText(text, options);
+    if (
+      this.documentIds.size >= MAX_INDEXED_DOCUMENTS ||
+      this.docs.length + chunks.length > MAX_INDEXED_CHUNKS
+    ) {
+      return { accepted: false, reason: 'capacity-exceeded', documentId: id, chunksAdded: 0 };
+    }
     const metadata = Object.freeze({ ...(input.metadata ?? {}) });
     chunks.forEach((chunk, index) => {
       const chunkId = id + '#' + String(index + 1).padStart(4, '0');
@@ -445,7 +453,7 @@ sovereignRag.add(
   'Resumen de LLM-jp (2024), A Cross-organizational Project for the Research and Development of Fully Open Japanese LLMs. El documento describe construcción de corpus multilingües con filtrado por idioma y calidad, deduplicación de documentos con SimHash, normalización estructural, tokenización y exploración de recuperación dispersa y densa para atribución de corpus. Aplicación a Isabella: versionar los artefactos originales, preservar hashes y procedencia, detectar duplicados y medir recuperación léxica y densa por separado. La escala de preentrenamiento descrita por el paper no debe confundirse con el objetivo de RAG sobre 200 documentos. Esta entrada es un resumen de fuente, no el texto completo ni una implementación de sus herramientas.',
   {
     title: 'LLM-jp — corpus construction and attribution (source summary)',
-    source: 'https://arxiv.org/abs/2407.03963',
+    source: 'arXiv preprint',
     url: 'https://arxiv.org/abs/2407.03963',
     license: 'verify-at-source',
     epistemicStatus: 'E1_SOURCE_FOUND',
@@ -458,7 +466,7 @@ sovereignRag.add(
   'Resumen de Huang, LeCun y Balestriero (2025), LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures. El preprint propone combinar la pérdida generativa de siguiente token con predicción en espacio de embeddings usando dos vistas del mismo conocimiento, por ejemplo descripción en lenguaje natural y código. Sus resultados son experimentales y se reportan en tareas/modelos seleccionados. Aplicación a Isabella: construir pares alineados consulta-evidencia, intención-cambio de código y afirmación-prueba para futuras evaluaciones; solo considerar entrenamiento JEPA tras reproducir resultados, medir costes y disponer de un pipeline de entrenamiento compatible. Ingestar documentos no actualiza los pesos del LLM. Esta entrada es un resumen de fuente, no el texto completo ni evidencia de que JEPA esté implementado.',
   {
     title: 'LLM-JEPA — representation learning (source summary)',
-    source: 'https://arxiv.org/abs/2509.14252',
+    source: 'arXiv preprint',
     url: 'https://arxiv.org/abs/2509.14252',
     license: 'verify-at-source',
     epistemicStatus: 'E1_SOURCE_FOUND',
