@@ -4016,7 +4016,12 @@ app.post('/api/v1/isabella/rag/add', (req, res) => {
   try {
     const result = sovereignRag.addDocument({ id, text, metadata: ragMetadata });
     if (!result.accepted) {
-      const status = result.reason === 'too-large' ? 413 : result.reason === 'capacity-exceeded' ? 507 : 409;
+      const status =
+        result.reason === 'too-large'
+          ? 413
+          : result.reason === 'capacity-exceeded'
+            ? 507
+            : 409;
       res.status(status).json({
         success: false,
         ...result,
