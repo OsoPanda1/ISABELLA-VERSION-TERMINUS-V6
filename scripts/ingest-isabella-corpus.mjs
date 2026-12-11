@@ -94,7 +94,7 @@ if (dryRun) {
   process.exit(0);
 }
 
-let inserted = 0;
+let indexedInProcess = 0;
 let duplicates = 0;
 let failed = 0;
 
@@ -126,8 +126,8 @@ for (const doc of documents) {
   }
   if (!response) continue;
   if (response.status === 201 && body.success === true) {
-    inserted += 1;
-    console.log('ADMITTED id=' + doc.id + ' hash=' + doc.contentHash);
+    indexedInProcess += 1;
+    console.log('INDEXED_IN_PROCESS id=' + doc.id + ' hash=' + doc.contentHash);
   } else if (response.status === 409) {
     duplicates += 1;
     console.log('DUPLICATE id=' + doc.id + ' reason=' + (body.reason ?? 'already indexed'));
@@ -137,5 +137,5 @@ for (const doc of documents) {
   }
 }
 
-console.log(JSON.stringify({ attempted: documents.length, inserted, duplicates, failed }, null, 2));
+console.log(JSON.stringify({ attempted: documents.length, indexedInProcess, duplicates, failed }, null, 2));
 if (failed > 0) process.exitCode = 1;
