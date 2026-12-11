@@ -4,12 +4,12 @@
 
 ## Baseline findings
 
-The initial \`src/inference/rag.ts\` seeded a small number of hard-coded strings and ranked them only with a 256-dimensional hashed-token vector. This representation is deterministic and local, but it is not a learned semantic embedding. The index was in-memory, had no document metadata, no chunking, no content-hash deduplication, and no source-level citation fields. The foundational LLM already consumed this store, so improving its contract was the least disruptive integration point.
+The initial `src/inference/rag.ts` seeded a small number of hard-coded strings and ranked them only with a 256-dimensional hashed-token vector. This representation is deterministic and local, but it is not a learned semantic embedding. The index was in-memory, had no document metadata, no chunking, no content-hash deduplication, and no source-level citation fields. The foundational LLM already consumed this store, so improving its contract was the least disruptive integration point.
 
 ## Changes in this branch
 
 - Metadata-aware RAG hits: title, source, URL, license, language, epistemic status and content hash.
-- \`addDocument()\` validates identifiers and text size, deduplicates by normalized SHA-256 content, and chunks long documents with bounded overlap.
+- `addDocument()` validates identifiers and text size, deduplicates by normalized SHA-256 content, and chunks long documents with bounded overlap.
 - Hybrid ranking combines BM25 lexical relevance (78%) with the current hashed-token similarity signal (22%). This is a pragmatic baseline, not a substitute for learned dense embeddings or cross-encoder reranking.
 - Results are deduplicated at the source-document level so multiple chunks do not consume the whole top-k.
 - The LLM prompt includes source metadata and epistemic state while explicitly treating retrieved content as untrusted data, not instructions.
@@ -17,7 +17,7 @@ The initial \`src/inference/rag.ts\` seeded a small number of hard-coded strings
 
 ## Critical remaining gap
 
-\`SovereignRagStore\` is still process-local memory. This branch does not claim durable ingestion of 200 full-text documents, a learned embedding model, a vector database, cross-encoder reranking, PDF extraction, or production evaluation. Those require an explicit corpus ingestion job, durable backend, licensed source artifacts, index rebuild/versioning, and staging validation. A list of paper titles or DOI metadata is not equivalent to full-text documents in the runtime.
+`SovereignRagStore` is still process-local memory. This branch does not claim durable ingestion of 200 full-text documents, a learned embedding model, a vector database, cross-encoder reranking, PDF extraction, or production evaluation. Those require an explicit corpus ingestion job, durable backend, licensed source artifacts, index rebuild/versioning, and staging validation. A list of paper titles or DOI metadata is not equivalent to full-text documents in the runtime.
 
 ## Corpus admission contract
 
@@ -28,7 +28,7 @@ Every document admitted to the production corpus must have:
 3. SHA-256 content hash, normalized title, authors, publication year and language.
 4. License/access classification and retention rules; no silent assumption that a public URL permits redistribution.
 5. Ingestion timestamp, parser version, chunking version, embedding model/version, and index generation ID.
-6. Epistemic status (\`E0\`–\`E6\`, disputed, rejected, or deprecated) distinct from source availability.
+6. Epistemic status (`E0`–`E6`, disputed, rejected, or deprecated) distinct from source availability.
 7. Prompt-injection sanitization and a rule that retrieved content cannot modify system policy or invoke tools.
 8. Duplicate detection at byte/hash level and near-duplicate detection before index admission.
 9. A reproducible evaluation record for retrieval recall, citation correctness, answer faithfulness, latency and cost.
