@@ -5,8 +5,8 @@ describe('SovereignRagStore corpus ingestion', () => {
   it('chunks long documents and preserves source provenance in hits', () => {
     const rag = new SovereignRagStore();
     const text = Array.from({ length: 18 }, (_, index) =>
-      \`Section \${index}. Retrieval augmented generation uses evidence provenance and citation fidelity. \`
-    ).join('\\n\\n');
+      `Section ${index}. Retrieval augmented generation uses evidence provenance and citation fidelity. `
+    ).join('\n\n');
 
     const result = rag.addDocument({
       id: 'paper-rag-001',
