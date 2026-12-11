@@ -3943,13 +3943,16 @@ app.post('/api/v1/isabella/rag/add', (req, res) => {
   }
 
   const rawMetadata = body.metadata;
-  if (rawMetadata !== undefined && (typeof rawMetadata !== 'object' || rawMetadata === null || Array.isArray(rawMetadata))) {
+  if (
+    rawMetadata !== undefined &&
+    (typeof rawMetadata !== 'object' || rawMetadata === null || Array.isArray(rawMetadata))
+  ) {
     res.status(400).json({ success: false, error: 'RAG_METADATA_MUST_BE_AN_OBJECT' });
     return;
   }
   const input = (rawMetadata ?? {}) as Record<string, unknown>;
   const stringFields = ['title', 'source', 'url', 'license', 'language', 'publishedAt'] as const;
-  const metadata: Record<string, string | readonly string[] | undefined> = {};
+  const metadata: Record<string, unknown> = {};
   for (const field of stringFields) {
     const value = input[field];
     if (value === undefined) continue;
@@ -3968,22 +3971,37 @@ app.post('/api/v1/isabella/rag/add', (req, res) => {
       return;
     }
   }
+
   const statuses = [
-    'E0_UNVERIFIED', 'E1_SOURCE_FOUND', 'E2_CORROBORATED',
-    'E3_ACADEMICALLY_SUPPORTED', 'E4_EMPIRICALLY_REPRODUCIBLE',
-    'E5_VALIDATED', 'E6_ESTABLISHED', 'ED_DISPUTED', 'EX_REJECTED', 'DP_DEPRECATED',
+    'E0_UNVERIFIED',
+    'E1_SOURCE_FOUND',
+    'E2_CORROBORATED',
+    'E3_ACADEMICALLY_SUPPORTED',
+    'E4_EMPIRICALLY_REPRODUCIBLE',
+    'E5_VALIDATED',
+    'E6_ESTABLISHED',
+    'ED_DISPUTED',
+    'EX_REJECTED',
+    'DP_DEPRECATED',
   ] as const;
-  if (input.epistemicStatus !== undefined &&
-      (typeof input.epistemicStatus !== 'string' || !statuses.includes(input.epistemicStatus as typeof statuses[number]))) {
+  if (
+    input.epistemicStatus !== undefined &&
+    (typeof input.epistemicStatus !== 'string' ||
+      !statuses.includes(input.epistemicStatus as (typeof statuses)[number]))
+  ) {
     res.status(400).json({ success: false, error: 'RAG_EPISTEMIC_STATUS_INVALID' });
     return;
   }
-  if (input.tags !== undefined &&
-      (!Array.isArray(input.tags) || input.tags.length > 24 ||
-       input.tags.some((tag: unknown) => typeof tag !== 'string' || tag.length > 80))) {
+  if (
+    input.tags !== undefined &&
+    (!Array.isArray(input.tags) ||
+      input.tags.length > 24 ||
+      input.tags.some((tag: unknown) => typeof tag !== 'string' || tag.length > 80))
+  ) {
     res.status(400).json({ success: false, error: 'RAG_TAGS_INVALID' });
     return;
   }
+
   const ragMetadata: RagDocumentMetadata = {
     title: typeof metadata.title === 'string' ? metadata.title : undefined,
     source: typeof metadata.source === 'string' ? metadata.source : undefined,
@@ -3992,17 +4010,27 @@ app.post('/api/v1/isabella/rag/add', (req, res) => {
     language: typeof metadata.language === 'string' ? metadata.language : undefined,
     publishedAt: typeof metadata.publishedAt === 'string' ? metadata.publishedAt : undefined,
     epistemicStatus: input.epistemicStatus as RagDocumentMetadata['epistemicStatus'],
-    tags: Array.isArray(input.tags) ? input.tags as string[] : undefined,
+    tags: Array.isArray(input.tags) ? (input.tags as string[]) : undefined,
   };
 
   try {
     const result = sovereignRag.addDocument({ id, text, metadata: ragMetadata });
     if (!result.accepted) {
       const status = result.reason === 'too-large' ? 413 : 409;
-      res.status(status).json({ success: false, ...result, size: sovereignRag.size(), chunks: sovereignRag.chunkCount() });
+      res.status(status).json({
+        success: false,
+        ...result,
+        size: sovereignRag.size(),
+        chunks: sovereignRag.chunkCount(),
+      });
       return;
     }
-    res.status(201).json({ success: true, ...result, size: sovereignRag.size(), chunks: sovereignRag.chunkCount() });
+    res.status(201).json({
+      success: true,
+      ...result,
+      size: sovereignRag.size(),
+      chunks: sovereignRag.chunkCount(),
+    });
   } catch {
     res.status(400).json({ success: false, error: 'RAG_INGESTION_REJECTED' });
   }
