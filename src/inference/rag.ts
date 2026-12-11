@@ -439,3 +439,30 @@ sovereignRag.add(
     language: 'es-MX',
   }
 );
+
+sovereignRag.add(
+  'source-llmjp-corpus-methods',
+  'Resumen de LLM-jp (2024), A Cross-organizational Project for the Research and Development of Fully Open Japanese LLMs. El documento describe construcción de corpus multilingües con filtrado por idioma y calidad, deduplicación de documentos con SimHash, normalización estructural, tokenización y exploración de recuperación dispersa y densa para atribución de corpus. Aplicación a Isabella: versionar los artefactos originales, preservar hashes y procedencia, detectar duplicados y medir recuperación léxica y densa por separado. La escala de preentrenamiento descrita por el paper no debe confundirse con el objetivo de RAG sobre 200 documentos. Esta entrada es un resumen de fuente, no el texto completo ni una implementación de sus herramientas.',
+  {
+    title: 'LLM-jp — corpus construction and attribution (source summary)',
+    source: 'https://arxiv.org/abs/2407.03963',
+    url: 'https://arxiv.org/abs/2407.03963',
+    license: 'verify-at-source',
+    epistemicStatus: 'E1_SOURCE_FOUND',
+    language: 'en',
+    tags: ['corpus-quality', 'deduplication', 'tokenization', 'retrieval', 'provenance'],
+  }
+);
+sovereignRag.add(
+  'source-llm-jepa-representation-learning',
+  'Resumen de Huang, LeCun y Balestriero (2025), LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures. El preprint propone combinar la pérdida generativa de siguiente token con predicción en espacio de embeddings usando dos vistas del mismo conocimiento, por ejemplo descripción en lenguaje natural y código. Sus resultados son experimentales y se reportan en tareas/modelos seleccionados. Aplicación a Isabella: construir pares alineados consulta-evidencia, intención-cambio de código y afirmación-prueba para futuras evaluaciones; solo considerar entrenamiento JEPA tras reproducir resultados, medir costes y disponer de un pipeline de entrenamiento compatible. Ingestar documentos no actualiza los pesos del LLM. Esta entrada es un resumen de fuente, no el texto completo ni evidencia de que JEPA esté implementado.',
+  {
+    title: 'LLM-JEPA — representation learning (source summary)',
+    source: 'https://arxiv.org/abs/2509.14252',
+    url: 'https://arxiv.org/abs/2509.14252',
+    license: 'verify-at-source',
+    epistemicStatus: 'E1_SOURCE_FOUND',
+    language: 'en',
+    tags: ['jepa', 'representation-learning', 'training-evaluation', 'preprint'],
+  }
+);
